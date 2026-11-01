@@ -1,6 +1,8 @@
 import React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { getPlaceDetails } from "../data/placeDetails";
+
+import { getPlaceDetails } from "../Data/placeDetails";
+
 
 function PlaceDetails() {
   const navigate = useNavigate();

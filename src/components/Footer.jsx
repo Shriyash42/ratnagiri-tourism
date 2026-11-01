@@ -1,3 +1,4 @@
+
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 
@@ -109,9 +110,18 @@ function Footer() {
           </div>
         </div>
 
-        <div className="mx-auto mt-12 max-w-7xl border-t border-slate-800 pt-7 text-center text-xs">
-          © {new Date().getFullYear()} Ratnagiri Tourism. Explore the beauty,
-          culture and heritage of Konkan.
+        <div className="mx-auto mt-12 max-w-7xl border-t border-slate-800 pt-7 text-center">
+          <p className="text-xs">
+            © {new Date().getFullYear()} Ratnagiri Tourism. Explore the beauty,
+            culture and heritage of Konkan.
+          </p>
+
+          <Link
+            to="/admin/login"
+            className="mt-4 inline-block text-[11px] font-medium text-slate-500 transition-colors duration-200 hover:text-orange-400"
+          >
+            Admin Login
+          </Link>
         </div>
       </footer>
     </>

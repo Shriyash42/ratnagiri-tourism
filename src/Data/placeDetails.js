@@ -1,3 +1,4 @@
+
 export const PLACE_DETAILS = {
   ganpatipule: {
     id: "ganpatipule",
@@ -7,7 +8,7 @@ export const PLACE_DETAILS = {
     location: "Ganpatipule, Ratnagiri, Maharashtra",
 
     heroImage:
-      "https://images.unsplash.com/photo-1605649487212-47bdab064df7?q=80&w=1600&auto=format&fit=crop",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/गणपतीपुळे%20समुद्रकिनारा.jpg",
 
     mapsUrl:
       "https://maps.app.goo.gl/RfQjjWskAtYPTxxQ9",
@@ -108,7 +109,7 @@ export const PLACE_DETAILS = {
     location: "Ratnagiri City, Maharashtra",
 
     heroImage:
-      "https://images.unsplash.com/photo-1626082929543-5bab0f090c42?q=80&w=1600&auto=format&fit=crop",
+      "https://tanushreecabs.com/wp-content/uploads/2025/04/Ratnadurga-Fort-1024x576.webp",
 
     mapsUrl:
       "https://maps.app.goo.gl/zVMXWKQmXX3K9BkJ6",
@@ -198,7 +199,7 @@ export const PLACE_DETAILS = {
     location: "Jaigad, Ratnagiri, Maharashtra",
 
     heroImage:
-      "https://images.unsplash.com/photo-1590001155093-a3c66ab0c3ff?q=80&w=1600&auto=format&fit=crop",
+      "https://i0.wp.com/thelandofwanderlust.com/wp-content/uploads/2024/04/432615794_422756553595669_4700515482112640445_n.jpg",
 
     mapsUrl:
       "https://maps.app.goo.gl/mau5hztsDUbzYzmC7",
@@ -288,7 +289,7 @@ export const PLACE_DETAILS = {
     location: "Aare-Ware, Ratnagiri, Maharashtra",
 
     heroImage:
-      "https://images.unsplash.com/photo-1519046904884-53103b34b206?q=80&w=1600&auto=format&fit=crop",
+      "https://vushii.com/uploads/1282731239_Aare%20Ware%20Beach%2C%20Ratnagiri5.jpg",
 
     mapsUrl:
       "https://maps.app.goo.gl/Z7YCgJuz7msM6miG6",
@@ -377,7 +378,7 @@ export const PLACE_DETAILS = {
     location: "Ratnagiri City, Maharashtra",
 
     heroImage:
-      "https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1600&auto=format&fit=crop",
+      "https://cms.neomaxer.com/uploads/large_thibaw_palace_ratnagiri_exile_letters_gallery_3d073ab2f0.jpg",
 
     mapsUrl:
       "https://maps.app.goo.gl/NPWauj1nFAydd1fj6",
@@ -466,7 +467,7 @@ export const PLACE_DETAILS = {
     location: "Bhatye, Ratnagiri, Maharashtra",
 
     heroImage:
-      "https://images.unsplash.com/photo-1545562083-a600704fa487?q=80&w=1600&auto=format&fit=crop",
+      "https://primarktravelhouse.com/images/domestic-tour-packages/maharashtra/bhatye-beach.jpg",
 
     mapsUrl:
       "https://www.google.com/maps/dir/?api=1&destination=Bhatye%20Beach%2C%20Ratnagiri%2C%20Maharashtra",
@@ -555,7 +556,7 @@ export const PLACE_DETAILS = {
     location: "Pawas, Ratnagiri, Maharashtra",
 
     heroImage:
-      "https://images.unsplash.com/photo-1605649487212-47bdab064df7?q=80&w=1600&auto=format&fit=crop",
+      "https://www.swamiswaroopanandpawas.org/img/DSC04450.png",
 
     mapsUrl:
       "https://maps.app.goo.gl/EkCpnahnLamDn8Ar9",
