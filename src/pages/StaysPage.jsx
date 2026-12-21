@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -15,78 +15,21 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
-  Users,
   WalletCards,
   X,
 } from "lucide-react";
 
-const STAYS_DATA = [
-  {
-    id: "blue-ocean-resort",
-    name: "Blue Ocean Resort & Spa",
-    type: "Resort",
-    location: "Ganpatipule Beachfront",
-    price: 5500,
-    rating: 4.8,
-    amenities: ["Beach Access", "Swimming Pool", "Spa", "Free Wi-Fi"],
-    image:
-      "https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=1400&auto=format&fit=crop",
-    description:
-      "A luxurious Portuguese-style beach resort offering premium villas directly overlooking the serene Arabian Sea landscape.",
-    highlight: "Best beachfront experience",
-  },
-  {
-    id: "kohinoor-samudra",
-    name: "Kohinoor Samudra Beach Resort",
-    type: "Hotel",
-    location: "Bhatye Hills",
-    price: 4200,
-    rating: 4.6,
-    amenities: ["Sunset View", "Swimming Pool", "Lounge", "Restaurant"],
-    image:
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1400&auto=format&fit=crop",
-    description:
-      "Perched beautifully on a cliffside, offering sweeping panoramic views of Bhatye Beach and the coastline.",
-    highlight: "Panoramic hilltop views",
-  },
-  {
-    id: "ratnasagar-villa",
-    name: "Ratnasagar Beach Villa",
-    type: "Villa",
-    location: "Bhatye Beachfront",
-    price: 7500,
-    rating: 4.9,
-    amenities: ["Private Villa", "Coconut Grove", "Private Chef", "Laundry"],
-    image:
-      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?q=80&w=1400&auto=format&fit=crop",
-    description:
-      "An exclusive heritage-style private villa nestled inside a lush coconut plantation right next to the sand.",
-    highlight: "Private coastal escape",
-  },
-  {
-    id: "atithi-lodge",
-    name: "Hotel Atithi Executive",
-    type: "Hotel",
-    location: "Ratnagiri City Central",
-    price: 1800,
-    rating: 4.3,
-    amenities: ["AC Rooms", "Free Parking", "Elevator", "Room Service"],
-    image:
-      "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?q=80&w=1400&auto=format&fit=crop",
-    description:
-      "A clean and convenient city hotel located in central Ratnagiri for easy access to transport, markets and attractions.",
-    highlight: "Best value in the city",
-  },
-];
+import { PROPERTY_TYPES, STAY_AREAS, STAYS_DATA } from "../Data/staysData";
 
-const PROPERTY_TYPES = ["All", "Resort", "Villa", "Hotel"];
+const FALLBACK_STAY_IMAGE =
+  "https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=1400&auto=format&fit=crop";
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 28 },
+  hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.55, ease: "easeOut" },
+    transition: { duration: 0.45, ease: "easeOut" },
   },
 };
 
@@ -111,6 +54,7 @@ function StaysPage() {
   const navigate = useNavigate();
 
   const [selectedType, setSelectedType] = useState("All");
+  const [selectedArea, setSelectedArea] = useState("All Areas");
   const [searchQuery, setSearchQuery] = useState("");
   const [maximumPrice, setMaximumPrice] = useState(8000);
   const [sortBy, setSortBy] = useState("recommended");
@@ -132,15 +76,18 @@ function StaysPage() {
 
     const matchingStays = STAYS_DATA.filter((stay) => {
       const matchesType = selectedType === "All" || stay.type === selectedType;
+      const matchesArea =
+        selectedArea === "All Areas" || stay.area === selectedArea;
       const matchesPrice = stay.price <= maximumPrice;
       const matchesSearch =
         !query ||
         stay.name.toLowerCase().includes(query) ||
         stay.location.toLowerCase().includes(query) ||
+        stay.area.toLowerCase().includes(query) ||
         stay.description.toLowerCase().includes(query) ||
         stay.amenities.some((amenity) => amenity.toLowerCase().includes(query));
 
-      return matchesType && matchesPrice && matchesSearch;
+      return matchesType && matchesArea && matchesPrice && matchesSearch;
     });
 
     return [...matchingStays].sort((firstStay, secondStay) => {
@@ -152,16 +99,13 @@ function StaysPage() {
         return secondStay.price - firstStay.price;
       }
 
-      if (sortBy === "rating") {
-        return secondStay.rating - firstStay.rating;
-      }
-
       return secondStay.rating - firstStay.rating;
     });
-  }, [maximumPrice, searchQuery, selectedType, sortBy]);
+  }, [maximumPrice, searchQuery, selectedArea, selectedType, sortBy]);
 
   const averageRating = (
-    STAYS_DATA.reduce((total, stay) => total + stay.rating, 0) / STAYS_DATA.length
+    STAYS_DATA.reduce((total, stay) => total + stay.rating, 0) /
+    STAYS_DATA.length
   ).toFixed(1);
 
   const nightsCount = getNightCount(checkInDate, checkOutDate);
@@ -185,6 +129,14 @@ function StaysPage() {
   function closeBooking() {
     setBookingStay(null);
     setBookingSuccess(false);
+  }
+
+  function resetFilters() {
+    setSelectedType("All");
+    setSelectedArea("All Areas");
+    setSearchQuery("");
+    setMaximumPrice(8000);
+    setSortBy("recommended");
   }
 
   function handleBooking(event) {
@@ -214,11 +166,11 @@ function StaysPage() {
       <motion.nav
         initial={{ opacity: 0, y: -60 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, ease: "easeOut" }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
         className="sticky top-0 z-50 border-b border-white/70 bg-white/85 backdrop-blur-2xl"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate("/explore")}
@@ -239,10 +191,12 @@ function StaysPage() {
             </Link>
           </div>
 
-          <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-500 sm:flex">
-            <MapPin size={14} className="text-orange-500" />
-            Ratnagiri accommodation
-          </div>
+          <Link
+            to="/explore"
+            className="rounded-2xl bg-slate-950 px-4 py-2.5 text-[10px] font-black uppercase tracking-[0.15em] text-white transition hover:bg-orange-500"
+          >
+            Explore Places
+          </Link>
         </div>
       </motion.nav>
 
@@ -251,7 +205,7 @@ function StaysPage() {
         <motion.section
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          transition={{ duration: 0.65, ease: "easeOut" }}
           className="relative overflow-hidden rounded-[2rem] bg-slate-950 text-white shadow-2xl shadow-slate-900/10"
         >
           <div className="absolute inset-0">
@@ -263,14 +217,14 @@ function StaysPage() {
             <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/35" />
           </div>
 
-          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-orange-500/20 blur-3xl" />
-          <div className="absolute -bottom-28 left-1/3 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-orange-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
 
           <div className="relative grid gap-10 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:px-14 lg:py-16">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-orange-200 backdrop-blur">
                 <Sparkles size={14} />
-                Premium Konkan stays
+                Genuine Konkan properties
               </div>
 
               <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
@@ -279,22 +233,25 @@ function StaysPage() {
               </h1>
 
               <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
-                Compare beach resorts, private villas and comfortable city hotels.
-                Find the right stay for your Ratnagiri journey and reserve it in a
-                few simple steps.
+                Compare beach resorts, cliffside retreats, private villas,
+                coastal homestays and convenient city hotels across Ganpatipule,
+                Bhatye, Aare-Ware, Pawas and Ratnagiri.
               </p>
 
               <div className="mt-8 grid max-w-2xl grid-cols-3 gap-3">
                 <HeroStat value={STAYS_DATA.length} label="Featured stays" />
-                <HeroStat value={PROPERTY_TYPES.length - 1} label="Property types" />
+                <HeroStat
+                  value={PROPERTY_TYPES.length - 1}
+                  label="Property types"
+                />
                 <HeroStat value={averageRating} label="Average rating" />
               </div>
             </div>
 
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
+              transition={{ delay: 0.15, duration: 0.55 }}
               className="self-end rounded-[1.75rem] border border-white/10 bg-white/10 p-4 backdrop-blur-xl sm:p-5"
             >
               <div className="mb-4 flex items-center justify-between">
@@ -302,7 +259,9 @@ function StaysPage() {
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
                     Find your stay
                   </p>
-                  <p className="mt-1 text-sm font-bold">Search by property or location</p>
+                  <p className="mt-1 text-sm font-bold">
+                    Search by property or location
+                  </p>
                 </div>
 
                 <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-500 text-white">
@@ -319,7 +278,7 @@ function StaysPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Search resort, villa or location..."
+                  placeholder="Search resort, hotel or area..."
                   className="w-full rounded-2xl border border-white/10 bg-slate-950/70 py-4 pl-11 pr-4 text-sm text-white outline-none placeholder:text-slate-500 focus:border-orange-400"
                 />
               </div>
@@ -346,11 +305,11 @@ function StaysPage() {
 
         {/* FILTER BAR */}
         <section className="mt-8 rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="grid gap-5 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+          <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr_1fr_auto] lg:items-end">
             <div>
               <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
                 <WalletCards size={15} className="text-orange-500" />
-                Maximum price per night
+                Max indicative price / night
               </label>
 
               <div className="mt-3 flex items-center gap-4">
@@ -360,12 +319,39 @@ function StaysPage() {
                   max="8000"
                   step="100"
                   value={maximumPrice}
-                  onChange={(event) => setMaximumPrice(Number(event.target.value))}
+                  onChange={(event) =>
+                    setMaximumPrice(Number(event.target.value))
+                  }
                   className="w-full accent-orange-500"
                 />
-                <span className="min-w-[92px] rounded-xl bg-slate-950 px-3 py-2 text-center text-xs font-black text-white">
+                <span className="min-w-[88px] rounded-xl bg-slate-950 px-3 py-2 text-center text-xs font-black text-white">
                   ₹{formatPrice(maximumPrice)}
                 </span>
+              </div>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
+                <MapPin size={15} className="text-orange-500" />
+                Location area
+              </label>
+
+              <div className="relative mt-3">
+                <select
+                  value={selectedArea}
+                  onChange={(event) => setSelectedArea(event.target.value)}
+                  className="w-full appearance-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 pr-10 text-xs font-bold text-slate-700 outline-none focus:border-orange-400"
+                >
+                  {STAY_AREAS.map((area) => (
+                    <option key={area} value={area}>
+                      {area}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={16}
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                />
               </div>
             </div>
 
@@ -394,7 +380,9 @@ function StaysPage() {
             </div>
 
             <div className="rounded-2xl bg-orange-50 px-5 py-3 text-center">
-              <p className="text-2xl font-black text-orange-500">{filteredStays.length}</p>
+              <p className="text-2xl font-black text-orange-500">
+                {filteredStays.length}
+              </p>
               <p className="text-[9px] font-black uppercase tracking-[0.14em] text-orange-700">
                 Stays found
               </p>
@@ -412,15 +400,15 @@ function StaysPage() {
               Choose your coastal stay
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-500">
-              Review amenities, compare prices and reserve the property that fits
-              your trip.
+              Prices shown are indicative demo estimates. Confirm live seasonal
+              tariffs directly with the property before booking.
             </p>
           </div>
         </div>
 
         {/* PROPERTY GRID */}
         <motion.div
-          key={`${selectedType}-${searchQuery}-${maximumPrice}-${sortBy}`}
+          key={`${selectedType}-${selectedArea}-${searchQuery}-${maximumPrice}-${sortBy}`}
           initial="hidden"
           animate="visible"
           className="mt-8 grid gap-7 md:grid-cols-2"
@@ -432,13 +420,18 @@ function StaysPage() {
                 layout
                 variants={cardVariants}
                 exit={{ opacity: 0, scale: 0.96 }}
-                whileHover={{ y: -8 }}
-                className="group overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-sm transition hover:border-orange-200 hover:shadow-2xl hover:shadow-slate-900/10"
+                whileHover={{ y: -6 }}
+                className="group flex flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-sm transition hover:border-orange-200 hover:shadow-2xl hover:shadow-slate-900/10"
               >
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                <div className="relative aspect-[16/10] overflow-hidden bg-slate-200">
                   <img
                     src={stay.image}
                     alt={stay.name}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = FALLBACK_STAY_IMAGE;
+                    }}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/5 to-transparent" />
@@ -448,7 +441,11 @@ function StaysPage() {
                       {stay.type}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-950/70 px-3 py-1.5 text-[10px] font-black text-white backdrop-blur">
-                      <Star size={12} fill="currentColor" className="text-amber-400" />
+                      <Star
+                        size={12}
+                        fill="currentColor"
+                        className="text-amber-400"
+                      />
                       {stay.rating}
                     </span>
                   </div>
@@ -462,17 +459,13 @@ function StaysPage() {
                   </div>
                 </div>
 
-                <div className="p-5 sm:p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="text-xl font-black tracking-tight text-slate-950">
-                        {stay.name}
-                      </h3>
-                      <p className="mt-3 text-sm leading-7 text-slate-500">
-                        {stay.description}
-                      </p>
-                    </div>
-                  </div>
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <h3 className="text-xl font-black tracking-tight text-slate-950">
+                    {stay.name}
+                  </h3>
+                  <p className="mt-3 flex-1 text-sm leading-7 text-slate-500">
+                    {stay.description}
+                  </p>
 
                   <div className="mt-5 flex flex-wrap gap-2">
                     {stay.amenities.map((amenity) => (
@@ -488,11 +481,13 @@ function StaysPage() {
                   <div className="mt-6 flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-[9px] font-black uppercase tracking-[0.15em] text-slate-400">
-                        Price per night
+                        Indicative / night
                       </p>
                       <p className="mt-1 text-2xl font-black text-slate-950">
                         ₹{formatPrice(stay.price)}
-                        <span className="ml-1 text-xs font-semibold text-slate-400">/ night</span>
+                        <span className="ml-1 text-xs font-semibold text-slate-400">
+                          / night
+                        </span>
                       </p>
                     </div>
 
@@ -527,20 +522,16 @@ function StaysPage() {
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              className="md:col-span-2 rounded-[1.75rem] border border-dashed border-slate-300 bg-white px-6 py-20 text-center"
+              className="rounded-[1.75rem] border border-dashed border-slate-300 bg-white px-6 py-20 text-center md:col-span-2"
             >
               <Search size={30} className="mx-auto text-slate-300" />
               <h3 className="mt-5 text-xl font-black">No stays found</h3>
               <p className="mt-2 text-sm text-slate-400">
-                Increase the price range or try another property type.
+                Try increasing the price range or resetting the area filter.
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedType("All");
-                  setSearchQuery("");
-                  setMaximumPrice(8000);
-                }}
+                onClick={resetFilters}
                 className="mt-6 rounded-2xl bg-slate-950 px-5 py-3 text-[10px] font-black uppercase tracking-[0.14em] text-white"
               >
                 Reset filters
@@ -553,18 +544,18 @@ function StaysPage() {
         <section className="mt-12 grid gap-4 sm:grid-cols-3">
           <TrustCard
             icon={<ShieldCheck size={21} />}
-            title="Verified information"
-            text="Clear property details, amenities and prices in one place."
+            title="Genuine properties"
+            text="Curated real-world resorts, hotels and villas around Ratnagiri."
           />
           <TrustCard
             icon={<CalendarDays size={21} />}
-            title="Simple reservation"
-            text="Select dates, rooms and travellers using a clean booking form."
+            title="Simple reservation preview"
+            text="Estimate nights, rooms and total cost with an instant demo reference."
           />
           <TrustCard
             icon={<BedDouble size={21} />}
-            title="Flexible choices"
-            text="Compare resorts, villas and hotels for different budgets."
+            title="Every budget covered"
+            text="From central transit hotels and MTDC cottages to beachfront resorts."
           />
         </section>
       </main>
@@ -584,10 +575,14 @@ function StaysPage() {
               exit={{ opacity: 0, y: 20, scale: 0.97 }}
               className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] bg-white shadow-2xl"
             >
-              <div className="relative h-64 overflow-hidden rounded-t-[2rem]">
+              <div className="relative h-64 overflow-hidden rounded-t-[2rem] bg-slate-200">
                 <img
                   src={detailStay.image}
                   alt={detailStay.name}
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = FALLBACK_STAY_IMAGE;
+                  }}
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
@@ -600,9 +595,11 @@ function StaysPage() {
                 </button>
                 <div className="absolute bottom-5 left-5 right-5 text-white">
                   <p className="text-[10px] font-black uppercase tracking-[0.18em] text-orange-300">
-                    {detailStay.type}
+                    {detailStay.type} · {detailStay.area}
                   </p>
-                  <h2 className="mt-2 text-3xl font-black">{detailStay.name}</h2>
+                  <h2 className="mt-2 text-3xl font-black">
+                    {detailStay.name}
+                  </h2>
                   <p className="mt-2 flex items-center gap-2 text-sm text-slate-200">
                     <MapPin size={15} />
                     {detailStay.location}
@@ -618,7 +615,9 @@ function StaysPage() {
                   </div>
                   <p className="text-2xl font-black">
                     ₹{formatPrice(detailStay.price)}
-                    <span className="ml-1 text-xs font-semibold text-slate-400">/ night</span>
+                    <span className="ml-1 text-xs font-semibold text-slate-400">
+                      / night*
+                    </span>
                   </p>
                 </div>
 
@@ -689,7 +688,9 @@ function StaysPage() {
                   <p className="mt-5 text-[10px] font-black uppercase tracking-[0.18em] text-orange-500">
                     Stay reservation
                   </p>
-                  <h2 className="mt-2 pr-12 text-2xl font-black">{bookingStay.name}</h2>
+                  <h2 className="mt-2 pr-12 text-2xl font-black">
+                    {bookingStay.name}
+                  </h2>
                   <p className="mt-2 flex items-center gap-2 text-sm text-slate-500">
                     <MapPin size={14} />
                     {bookingStay.location}
@@ -712,7 +713,7 @@ function StaysPage() {
                         type="tel"
                         value={phoneNumber}
                         onChange={(event) => setPhoneNumber(event.target.value)}
-                        placeholder="Enter mobile number"
+                        placeholder="10-digit mobile number"
                         pattern="[0-9]{10}"
                         className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-orange-500"
                         required
@@ -735,7 +736,9 @@ function StaysPage() {
                         type="date"
                         min={checkInDate || today}
                         value={checkOutDate}
-                        onChange={(event) => setCheckOutDate(event.target.value)}
+                        onChange={(event) =>
+                          setCheckOutDate(event.target.value)
+                        }
                         className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-orange-500"
                         required
                       />
@@ -748,7 +751,9 @@ function StaysPage() {
                         max="12"
                         value={guestCount}
                         onChange={(event) =>
-                          setGuestCount(Math.max(1, Number(event.target.value) || 1))
+                          setGuestCount(
+                            Math.max(1, Number(event.target.value) || 1)
+                          )
                         }
                         className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-orange-500"
                         required
@@ -762,7 +767,9 @@ function StaysPage() {
                         max="5"
                         value={roomCount}
                         onChange={(event) =>
-                          setRoomCount(Math.max(1, Number(event.target.value) || 1))
+                          setRoomCount(
+                            Math.max(1, Number(event.target.value) || 1)
+                          )
                         }
                         className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-orange-500"
                         required
@@ -772,7 +779,10 @@ function StaysPage() {
 
                   <div className="mt-6 rounded-[1.5rem] bg-slate-950 p-5 text-white">
                     <div className="flex items-center justify-between text-xs text-slate-400">
-                      <span>₹{formatPrice(bookingStay.price)} × {nightsCount} night(s)</span>
+                      <span>
+                        ₹{formatPrice(bookingStay.price)} × {nightsCount}{" "}
+                        night(s)
+                      </span>
                       <span>{roomCount} room(s)</span>
                     </div>
                     <div className="mt-4 flex items-end justify-between border-t border-white/10 pt-4">
@@ -797,8 +807,8 @@ function StaysPage() {
                   </button>
 
                   <p className="mt-3 text-center text-[10px] leading-5 text-slate-400">
-                    This is a demo reservation flow. Connect your backend and payment
-                    system before accepting real bookings.
+                    This is a demo reservation flow. Backend integration and
+                    live payments will be connected later.
                   </p>
                 </form>
               ) : (
@@ -808,20 +818,28 @@ function StaysPage() {
                   </div>
 
                   <p className="mt-6 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-600">
-                    Reservation created
+                    Reservation preview created
                   </p>
-                  <h3 className="mt-2 text-2xl font-black">Your stay is reserved</h3>
+                  <h3 className="mt-2 text-2xl font-black">
+                    Your stay is noted
+                  </h3>
                   <p className="mt-3 text-sm leading-7 text-slate-500">
-                    {guestName}, your demo reservation for {bookingStay.name} has been
-                    registered successfully.
+                    {guestName}, your demo reservation for {bookingStay.name}{" "}
+                    has been generated successfully.
                   </p>
 
                   <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left">
                     <InfoRow label="Reference" value={bookingReference} />
-                    <InfoRow label="Dates" value={`${checkInDate} to ${checkOutDate}`} />
+                    <InfoRow
+                      label="Dates"
+                      value={`${checkInDate} to ${checkOutDate}`}
+                    />
                     <InfoRow label="Guests" value={`${guestCount} guest(s)`} />
                     <InfoRow label="Rooms" value={`${roomCount} room(s)`} />
-                    <InfoRow label="Estimated total" value={`₹${formatPrice(bookingTotal)}`} />
+                    <InfoRow
+                      label="Estimated total"
+                      value={`₹${formatPrice(bookingTotal)}`}
+                    />
                   </div>
 
                   <button
@@ -879,7 +897,9 @@ function InfoRow({ label, value }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-slate-200 py-2.5 last:border-b-0">
       <span className="text-xs font-semibold text-slate-500">{label}</span>
-      <span className="text-right text-xs font-black text-slate-800">{value}</span>
+      <span className="text-right text-xs font-black text-slate-800">
+        {value}
+      </span>
     </div>
   );
 }

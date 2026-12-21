@@ -1,41 +1,67 @@
-
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
+
+import { useLanguage } from "../context/LanguageContext";
 
 function Footer() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { text } = useLanguage();
+
+  function handleSectionLink(hash) {
+    if (location.pathname !== "/") {
+      navigate(`/${hash}`);
+      return;
+    }
+
+    const element = document.querySelector(hash);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
   return (
     <>
-      <section className="bg-slate-950 px-5 py-24 text-center text-white">
+      <section className="bg-slate-950 px-5 py-20 text-center text-white sm:py-24">
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="mx-auto max-w-4xl"
         >
           <p className="text-xs font-black uppercase tracking-[0.3em] text-orange-400">
-            Start Your Journey
+            {text.ctaEyebrow}
           </p>
 
-          <h2 className="mt-5 text-3xl font-black leading-tight md:text-6xl">
-            Plan Your Ratnagiri Adventure Today
+          <h2 className="mt-5 text-3xl font-black leading-tight md:text-5xl lg:text-6xl">
+            {text.ctaTitle}
           </h2>
 
           <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-slate-400">
-            Discover destinations, food, rentals, trusted guides, maps and
-            essential travel information in one place.
+            {text.ctaDescription}
           </p>
 
-          <motion.button
-            type="button"
-            onClick={() => navigate("/explore")}
-            whileHover={{ scale: 1.06, y: -4 }}
-            whileTap={{ scale: 0.95 }}
-            className="mt-9 rounded-xl bg-orange-500 px-9 py-4 text-xs font-black uppercase tracking-widest hover:bg-orange-600"
-          >
-            Explore Ratnagiri →
-          </motion.button>
+          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <motion.button
+              type="button"
+              onClick={() => navigate("/explore")}
+              whileHover={{ scale: 1.04, y: -3 }}
+              whileTap={{ scale: 0.95 }}
+              className="rounded-xl bg-orange-500 px-9 py-4 text-xs font-black uppercase tracking-widest hover:bg-orange-600"
+            >
+              {text.ctaButton}
+            </motion.button>
+
+            <motion.button
+              type="button"
+              onClick={() => navigate("/stays")}
+              whileHover={{ scale: 1.04, y: -3 }}
+              whileTap={{ scale: 0.95 }}
+              className="rounded-xl border border-white/20 px-9 py-4 text-xs font-black uppercase tracking-widest text-white hover:bg-white hover:text-slate-950"
+            >
+              {text.stays}
+            </motion.button>
+          </div>
         </motion.div>
       </section>
 
@@ -46,66 +72,89 @@ function Footer() {
               Ratnagiri <span className="text-orange-500">Tourism</span>
             </h2>
 
-            <p className="mt-4 text-sm leading-7">
-              Discover the beauty, heritage, culture and authentic experiences
-              of Ratnagiri and the Konkan coast.
-            </p>
+            <p className="mt-4 text-sm leading-7">{text.footerTagline}</p>
           </div>
 
           <div>
             <h3 className="font-black uppercase tracking-wider text-white">
-              Quick Links
+              {text.quickLinks}
             </h3>
 
-            <div className="mt-5 flex flex-col gap-3 text-sm">
-              <a href="#places" className="hover:text-orange-400">
-                Tourist Places
-              </a>
-              <a href="#hidden-gems" className="hover:text-orange-400">
-                Hidden Gems
-              </a>
-              <a href="#food" className="hover:text-orange-400">
-                Local Food
-              </a>
-              <a href="#rentals" className="hover:text-orange-400">
-                Rentals
-              </a>
+            <div className="mt-5 flex flex-col items-start gap-3 text-sm">
+              <button
+                type="button"
+                onClick={() => handleSectionLink("#places")}
+                className="hover:text-orange-400"
+              >
+                {text.places}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSectionLink("#hidden-gems")}
+                className="hover:text-orange-400"
+              >
+                {text.hiddenGems}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSectionLink("#food")}
+                className="hover:text-orange-400"
+              >
+                {text.food}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSectionLink("#rentals")}
+                className="hover:text-orange-400"
+              >
+                {text.rentals}
+              </button>
             </div>
           </div>
 
           <div>
             <h3 className="font-black uppercase tracking-wider text-white">
-              Services
+              {text.services}
             </h3>
 
-            <div className="mt-5 flex flex-col gap-3 text-sm">
-              <a href="#guides" className="hover:text-orange-400">
-                Local Guides
-              </a>
+            <div className="mt-5 flex flex-col items-start gap-3 text-sm">
+              <button
+                type="button"
+                onClick={() => handleSectionLink("#guides")}
+                className="hover:text-orange-400"
+              >
+                {text.guides}
+              </button>
               <Link to="/stays" className="hover:text-orange-400">
-                Stays
+                {text.stays}
               </Link>
               <Link to="/login" className="hover:text-orange-400">
-                Sign In
+                {text.signIn}
               </Link>
               <Link to="/signup" className="hover:text-orange-400">
-                Create Account
+                {text.register}
               </Link>
             </div>
           </div>
 
           <div>
             <h3 className="font-black uppercase tracking-wider text-white">
-              Safety
+              {text.safety}
             </h3>
 
-            <div className="mt-5 flex flex-col gap-3 text-sm">
-              <a href="#emergency" className="hover:text-red-300">
-                Emergency Support
-              </a>
-              <span>Travel Safety Tips</span>
-              <span>Women Safety</span>
-              <span>Local Transport Help</span>
+            <div className="mt-5 flex flex-col items-start gap-3 text-sm">
+              <button
+                type="button"
+                onClick={() => handleSectionLink("#emergency")}
+                className="hover:text-red-300"
+              >
+                {text.emergencySupport}
+              </button>
+              <Link to="/explore?mode=planner" className="hover:text-orange-400">
+                {text.planTrip}
+              </Link>
+              <span>National Emergency: 112</span>
+              <span>Ambulance: 108 · Women Safety: 1091</span>
             </div>
           </div>
         </div>
@@ -120,7 +169,7 @@ function Footer() {
             to="/admin/login"
             className="mt-4 inline-block text-[11px] font-medium text-slate-500 transition-colors duration-200 hover:text-orange-400"
           >
-            Admin Login
+            {text.adminLogin}
           </Link>
         </div>
       </footer>
